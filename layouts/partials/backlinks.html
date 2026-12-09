@@ -69,8 +69,8 @@
     {{- range $backlinks }}
     <li>
       <a href="{{ .RelPermalink }}">{{ .Title }}</a>
-      {{- if .Summary }}
-      <p class="backlink-excerpt">{{ .Summary | plainify | truncate 150 }}</p>
+      {{- with partial "clean_summary.html" . }}
+      <p class="backlink-excerpt">{{ . | plainify | truncate 150 }}</p>
       {{- end }}
     </li>
     {{- end }}

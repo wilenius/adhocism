@@ -282,6 +282,12 @@ emitted for sidenotes/margin notes, class names, counter behaviour, etc.)
 you must update **both** files or the live site and the Zenodo artifacts
 will drift apart.
 
+A third, smaller consumer: `layouts/partials/clean_summary.html` strips
+`[note: ...]` and footnote references (`<sup id="fnref…">`) out of `.Summary`
+for previews — front-page cards, backlink excerpts, RSS and the search index's
+`summary` — where no script turns them into margin notes. It has to follow the
+same syntax.
+
 The long-term fix is to move the transform into a Hugo render hook so
 there is a single source of truth — that would let us delete `tufte.js`
 and `tufte_transform.py` together. Until then, treat them as a pair.

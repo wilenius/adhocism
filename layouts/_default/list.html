@@ -84,7 +84,7 @@
   </header>
   {{- if (ne (.Param "hideSummary") true) }}
   <div class="entry-content">
-    {{ .Summary }}{{ if .Truncated }}...{{ end }}
+    {{ partial "clean_summary.html" . }}{{ if .Truncated }}...{{ end }}
   </div>
   {{- end }}
   {{- if not (.Param "hideMeta") }}

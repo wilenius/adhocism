@@ -1,0 +1,17 @@
+{{- /*
+  A page's .Summary with its notes taken out, for previews: front-page cards,
+  backlink excerpts, the RSS feed and the search index.
+
+  Notes only make sense as notes. On the page itself static/js/tufte.js moves
+  them into the margin, but a preview gets no such treatment, so they would
+  otherwise appear inline:
+  - margin notes, written `[note: ...]`, which stay literal text in the HTML.
+    One level of nested brackets inside a note is allowed for.
+  - footnote references, Hugo's `<sup id="fnref:N">…</sup>`. The footnotes
+    themselves never reach the summary.
+  Whitespace in front of a note goes with it, so "word [note: x]." reads "word.".
+*/ -}}
+{{- $s := string .Summary -}}
+{{- $s = replaceRE `\s*\[note:(?:[^\[\]]|\[[^\[\]]*\])*\]` "" $s -}}
+{{- $s = replaceRE `\s*<sup id="fnref[^"]*">.*?</sup>` "" $s -}}
+{{- return ($s | safeHTML) -}}
