@@ -25,6 +25,7 @@ Pages are identified by tag 'DOI' in their frontmatter. The script:
     state entry yet,
   - skips pages whose body hash matches the last published version,
   - with --update, cuts a new Zenodo version for pages whose body changed,
+    or for any page named with --force (renderer fixes leave the body alone),
   - resumes any draft left `pending` by a run that died between reserving
     the DOI and publishing (the state is saved first so the build can embed
     the DOI).
@@ -281,6 +282,10 @@ def parse_args() -> argparse.Namespace:
                     help="Use sandbox.zenodo.org and ZENODO_SANDBOX_TOKEN.")
     ap.add_argument("--update", action="store_true",
                     help="Publish a new version for pages whose body hash changed.")
+    ap.add_argument("--force", metavar="STEM", action="append", default=[],
+                    help="With --update, cut a new version of this page even if "
+                         "its body is unchanged, e.g. to re-render the PDF after a "
+                         "renderer fix. Repeatable.")
     ap.add_argument("--dry-run", action="store_true",
                     help="Report planned actions without calling Zenodo or building Hugo.")
     ap.add_argument("--preview-pdf", metavar="STEM",
@@ -473,6 +478,10 @@ def main() -> None:
         print(f"No pages tagged with '{DOI_TAG}'. Nothing to do.")
         return
 
+    unknown = set(args.force) - {md.stem for md, _ in tagged}
+    if unknown:
+        sys.exit(f"--force: no page tagged '{DOI_TAG}' named {', '.join(sorted(unknown))}")
+
     plan = []
     for md, post in tagged:
         body = post.content
@@ -483,7 +492,7 @@ def main() -> None:
         elif existing.get("pending"):
             # A previous run reserved a draft but died before publishing it.
             plan.append(("resume", md, post, body, h))
-        elif existing.get("content_hash") == h:
+        elif existing.get("content_hash") == h and md.stem not in args.force:
             plan.append(("skip", md, post, body, h))
         elif args.update:
             plan.append(("new_version", md, post, body, h))
