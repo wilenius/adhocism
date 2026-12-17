@@ -30,8 +30,9 @@ the right line, and it covers both shapes a page takes in the graph:
     added to the top of that file would be a second list nothing reads.
   - A page derived from a journal (`journals/2026_08_13.md`) is really one
     public *bullet* inside that journal. Hugo names the file after the date
-    ("Aug 13th, 2026") and titles it from the block, so the title is checked
-    against the block before anything is written.
+    ("Aug 13th, 2026", plus the block's title from the second public block
+    on) and titles it from the block, so the title picks out which public block
+    to write to.
 
 Looking for the public block rather than a position in the file handles both,
 and means a private sibling block can never be edited by accident.
@@ -80,7 +81,9 @@ ALWAYS_SKIP = {"front_page"}
 VALID_TAG = re.compile(r"^[\w][\w &'’/+.-]*$", re.UNICODE)
 
 # Logseq's default journal page title, e.g. "Aug 13th, 2026" -> 2026_08_13.
-JOURNAL_TITLE = re.compile(r"^([A-Z][a-z]{2}) (\d{1,2})(?:st|nd|rd|th), (\d{4})$")
+# A journal's second and later public blocks are published as pages of their
+# own, named "<date> <block title>".
+JOURNAL_TITLE = re.compile(r"^([A-Z][a-z]{2}) (\d{1,2})(?:st|nd|rd|th), (\d{4})(?: .+)?$")
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
           "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
@@ -303,7 +306,7 @@ def tag_source(path: Path, language: str, expect_title: str | None = None) -> bo
             continue
         if expect_title is not None and block_text is not None:
             if not looks_like(block_text, expect_title):
-                return None
+                continue  # a journal may hold several public blocks
         if not add_language(lines, start, end, indent, language):
             return False
         path.write_text(

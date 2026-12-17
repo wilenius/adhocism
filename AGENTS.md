@@ -49,9 +49,8 @@ does (a public block takes its whole subtree along), or when it sits on a
 public page. `graph/exported-block?` walks `:block/parent` upwards to decide;
 Logseq makes the page entity the parent of a top-level block, so one walk
 covers all three cases. The link points at the *page* the block lives on —
-for a public block inside a private journal that is the journal's own file
-(`/pages/Aug 6th, 2026`), which is where the exporter puts it. There are no
-per-block anchors.
+for a public block inside a private journal that is the file the exporter made
+for it (`/pages/Aug 6th, 2026`, see below). There are no per-block anchors.
 
 Two consequences worth knowing:
 
@@ -67,6 +66,16 @@ Previously the whole bullet was replaced by the referenced block's content:
 rest of the sentence gone. `re-find` located the first reference and then
 `s/replace` was applied to the referenced content rather than to the block
 being rendered.
+
+## Each public journal block is its own page
+
+Every outermost `public:: true` block in a journal is exported to its own file
+(`parse-public-blocks-for-page` in the `logseq-to-markdown` fork). The first
+keeps the bare date, `Nov 25th, 2026.md`, so adding a second entry below it does
+not move its URL; later ones are `<date> <block title>.md`. Consequently
+retitling a later entry, or putting a new public block *above* the first one,
+does change URLs. `language_tags.py` relies on this naming to find the source
+block. Public blocks on an ordinary, non-journal page still share one page.
 
 ## Dates: published from Logseq, modified from git
 
